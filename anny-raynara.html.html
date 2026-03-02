@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anny Store - Premium</title>
+<style>
+/* ==================== GLOBAL ==================== */
+* {margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{ color:#fff; background-color:#000; background-image: linear-gradient(45deg, #111 25%, transparent 25%), linear-gradient(-45deg, #111 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #111 75%), linear-gradient(-45deg, transparent 75%, #111 75%); background-size: 40px 40px; line-height:1.4;}
+a{color:#e91e63;text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+/* ==================== HEADER ==================== */
+header{ background:#111; padding:20px 8%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; box-shadow:0 2px 15px rgba(0,0,0,0.6);}
+header h1{color:#e91e63;font-size:1.8em; cursor:pointer;}
+nav button{ background:#222; border:none; color:#fff; padding:8px 15px; margin-left:10px; border-radius:6px; cursor:pointer; transition:0.3s; }
+nav button:hover{background:#e91e63; transform:translateY(-2px);}
+nav button:focus{outline:2px solid #e91e63; outline-offset:2px;}
+
+/* ==================== CARROSSEL ==================== */
+.carousel{ width:90%; max-width:1100px; height:380px; margin:40px auto; position:relative; overflow:hidden; border-radius:15px; box-shadow:0 10px 25px rgba(0,0,0,0.6); display:none; }
+.carousel img{ position:absolute; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 1s ease-in-out; border-radius:15px; }
+.carousel img.active{opacity:1;}
+
+/* ==================== PRODUTOS ==================== */
+.filter-bar{ margin-bottom:20px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;}
+.filter-bar button{background:#222;border:none;color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;transition:all 0.3s;}
+.filter-bar button:hover, .filter-bar button.active{background:#e91e63;}
+.products{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:25px; margin-top:20px; }
+.product-card{ background:#111; padding:20px; border-radius:12px; text-align:center; box-shadow:0 5px 20px rgba(0,0,0,0.5); transition:0.3s; position:relative;}
+.product-card:hover{transform:translateY(-6px);}
+.product-card img{ width:100%; height:200px; object-fit:cover; border-radius:10px; cursor:pointer;}
+.product-card h3{margin:12px 0;}
+.product-card p{color:#e91e63;font-weight:bold;}
+.product-card button{ margin-top:10px; background:#e91e63; border:none; color:#fff; padding:10px; width:100%; border-radius:8px; cursor:pointer; transition:all 0.3s ease-in-out;}
+.product-card button:hover{transform:translateY(-2px);}
+
+/* ==================== MODAL DETALHE ==================== */
+#product-modal{display:none; position:fixed; top:0; left:0;width:100%;height:100%;background:rgba(0,0,0,0.85); z-index:200; justify-content:center; align-items:center;}
+#product-modal .modal-content{background:#111; padding:25px; border-radius:12px; max-width:500px; width:90%; position:relative; text-align:center;}
+#product-modal img{width:100%; height:250px; object-fit:cover; border-radius:10px;}
+#product-modal button.close-btn{position:absolute; top:10px; right:10px; background:red;padding:5px 10px;border:none;color:#fff;border-radius:5px;cursor:pointer;}
+
+/* ==================== PAINÉIS ==================== */
+.panel{ display:none; background:#111; padding:25px; margin:30px auto; max-width:500px; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.6); }
+.panel h2{margin-bottom:15px;}
+.panel input{ width:100%; padding:12px; margin-bottom:15px; border:none; border-radius:8px; }
+.panel input:focus{outline:2px solid #e91e63;outline-offset:2px;}
+.panel button{background:#e91e63;border:none;color:#fff;padding:12px;width:100%;border-radius:8px;cursor:pointer;margin-bottom:10px;transition:all 0.3s ease-in-out;}
+.panel button:hover{transform:translateY(-2px);}
+
+/* ==================== LISTA REMOVER ==================== */
+.remove-list{margin-top:15px;}
+.remove-item{ display:flex; justify-content:space-between; margin-bottom:8px; }
+.remove-item button{ background:red; border:none; color:#fff; padding:5px 10px; cursor:pointer; border-radius:5px; transition:all 0.3s ease-in-out; }
+.remove-item button:hover{background:#ff4d4d;}
+
+/* ==================== CARRINHO ==================== */
+.cart-panel{ position:fixed; right:-420px; top:0; width:400px; max-width:90%; height:100vh; background:#111; padding:25px; transition:0.4s ease-in-out; overflow-y:auto; display:flex; flex-direction:column; z-index:100; }
+.cart-panel.active{right:0;}
+.cart-panel.minimized{ height:50px; overflow:hidden; padding:10px 25px 0 25px; }
+.cart-item{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid #333; padding-bottom:8px; }
+.cart-item div{ display:flex; flex-direction:column; }
+.cart-item span{font-size:0.9em;color:#ccc;}
+.cart-item button{background:red;border:none;color:#fff;padding:5px 8px;cursor:pointer;border-radius:5px;transition:all 0.3s ease-in-out;}
+.cart-item button:hover{background:#ff4d4d;}
+.cart-item input{width:50px; text-align:center; margin-top:5px; border:none; border-radius:5px;}
+
+/* ==================== TOAST ==================== */
+.toast{ position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#e91e63; padding:12px 20px; border-radius:8px; color:#fff; box-shadow:0 5px 15px rgba(0,0,0,0.3); z-index:9999; opacity:0; transition:opacity 0.4s; }
+
+/* ==================== RESPONSIVIDADE ==================== */
+@media(max-width:600px){
+    header{flex-direction:column;gap:10px;}
+    .product-card img{height:150px;}
+    .carousel{height:250px;}
+    .filter-bar{justify-content:center;}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Anny Store</h1>
+<nav>
+<button id="btn-client">Login Cliente</button>
+<button id="btn-admin">Login Admin</button>
+<button id="btn-cart">Carrinho (<span id="cart-count">0</span>)</button>
+</nav>
+</header>
+
+<div class="carousel" id="carousel"></div>
+
+<main>
+<div class="filter-bar">
+<button class="active" data-category="all">Todos</button>
+<button data-category="calçados">Calçados</button>
+<button data-category="acessórios">Acessórios</button>
+<button data-category="bolsas">Bolsas</button>
+</div>
+
+<section id="products" class="products"></section>
+
+<section id="client-panel" class="panel">
+<h2>Login Cliente</h2>
+<input type="text" id="client-user" placeholder="Usuário">
+<input type="password" id="client-pass" placeholder="Senha">
+<button id="login-client-btn">Entrar</button>
+</section>
+
+<section id="admin-panel" class="panel">
+<h2>Login Admin</h2>
+<input type="text" id="admin-user" placeholder="Usuário">
+<input type="password" id="admin-pass" placeholder="Senha">
+<button id="login-admin-btn">Entrar</button>
+</section>
+
+<section id="admin-dashboard" class="panel">
+<h2>Painel Administrativo</h2>
+<div style="display:flex;gap:10px;margin-bottom:15px;">
+<button id="tab-add">➕ Lançar Produto</button>
+<button id="tab-remove">➖ Remover Produto</button>
+</div>
+<div id="add-tab" style="display:none;">
+<input type="text" id="prod-name" placeholder="Nome do Produto">
+<input type="text" id="prod-img" placeholder="URL da Imagem">
+<input type="number" id="prod-price" placeholder="Preço">
+<input type="number" id="prod-stock" placeholder="Estoque">
+<input type="text" id="prod-category" placeholder="Categoria">
+<button id="save-product">Salvar Produto</button>
+</div>
+<div id="remove-tab" class="remove-list" style="display:none;"></div>
+</section>
+
+<!-- MODAL DETALHE PRODUTO -->
+<div id="product-modal">
+<div class="modal-content">
+<button class="close-btn">X</button>
+<img src="" id="modal-img">
+<h3 id="modal-name"></h3>
+<p id="modal-price"></p>
+<p id="modal-stock"></p>
+<button id="modal-add-btn">Adicionar ao Carrinho</button>
+</div>
+</div>
+
+<div class="cart-panel" id="cart-panel">
+<h2> Meu Carrinho <button id="cart-toggle-btn" style="float:right;font-size:0.9em;padding:5px 8px;">⇕</button> </h2>
+<div id="cart-items"></div>
+<p><strong>Total: R$ <span id="cart-total">0.00</span></strong></p>
+<button id="checkout-btn">Finalizar Compra</button>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ==================== DADOS ====================
+let products = JSON.parse(localStorage.getItem('products')) || [
+{name:"Tênis Nike", img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff", price:299.90, category:"calçados", stock:10},
+{name:"Relógio Premium", img:"https://images.unsplash.com/photo-1518546305927-5a555bb7020d", price:199.90, category:"acessórios", stock:5},
+{name:"Bolsa Feminina", img:"https://images.unsplash.com/photo-1584917865442-de89df76afd3", price:149.90, category:"bolsas", stock:8}
+];
+let clients = [{user:"cliente1",pass:"1111"},{user:"cliente2",pass:"2222"}];
+const admin={user:"admin",pass:"1234"};
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
+let currentUser = null;
+let isAdmin = false;
+let carouselInterval = null;
+let selectedProduct = null;
+
+// ==================== FUNÇÕES AUXILIARES ====================
+function saveProducts(){ localStorage.setItem('products', JSON.stringify(products)); }
+function saveCart(){ localStorage.setItem('cart', JSON.stringify(cart)); }
+function showToast(msg){ const toast=document.createElement('div'); toast.className="toast"; toast.innerText=msg; document.body.appendChild(toast); setTimeout(()=>toast.style.opacity=1,50); setTimeout(()=>{toast.style.opacity=0; setTimeout(()=>toast.remove(),400)},2500); }
+function togglePanel(panel){ document.getElementById("client-panel").style.display="none"; document.getElementById("admin-panel").style.display="none"; document.getElementById("admin-dashboard").style.display="none"; if(panel==="client") document.getElementById("client-panel").style.display="block"; if(panel==="admin") document.getElementById("admin-panel").style.display="block"; if(panel==="dashboard") document.getElementById("admin-dashboard").style.display="block"; }
+
+// ==================== LOGIN ====================
+function loginClient(){ const u=document.getElementById("client-user").value; const p=document.getElementById("client-pass").value; const found=clients.find(c=>c.user===u && c.pass===p); if(found){ currentUser=u; isAdmin=false; togglePanel(null); displayProducts(); updateCart(); showToast("Cliente logado!"); } else showToast("Login inválido!"); }
+function loginAdmin(){ const u=document.getElementById("admin-user").value; const p=document.getElementById("admin-pass").value; if(u===admin.user && p===admin.pass){ currentUser="admin"; isAdmin=true; togglePanel('dashboard'); displayProducts(); showToast("Admin logado!"); } else showToast("Senha incorreta!"); }
+
+// ==================== EVENTOS ====================
+document.getElementById("btn-client").addEventListener("click",()=>togglePanel("client"));
+document.getElementById("btn-admin").addEventListener("click",()=>togglePanel("admin"));
+document.getElementById("login-client-btn").addEventListener("click",loginClient);
+document.getElementById("login-admin-btn").addEventListener("click",loginAdmin);
+document.getElementById("btn-cart").addEventListener("click",()=>document.getElementById("cart-panel").classList.toggle("active"));
+document.getElementById("cart-toggle-btn").addEventListener("click",()=>document.getElementById("cart-panel").classList.toggle("minimized"));
+document.getElementById("checkout-btn").addEventListener("click",()=>{
+    if(cart.length===0){ showToast("Carrinho vazio!"); return; }
+    if(confirm("Deseja finalizar a compra?")){ cart=[]; saveCart(); updateCart(); showToast("Compra finalizada!"); }
+});
+
+// ==================== FILTRO ====================
+document.querySelectorAll(".filter-bar button").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+        document.querySelectorAll(".filter-bar button").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        displayProducts(btn.dataset.category);
+    });
+});
+
+// ==================== MODAL ====================
+const modal=document.getElementById("product-modal");
+modal.querySelector(".close-btn").onclick=()=> modal.style.display="none";
+document.getElementById("modal-add-btn").onclick=()=>{
+    if(!selectedProduct){ showToast("Produto inválido!"); return; }
+    addToCart(selectedProduct);
+    modal.style.display="none";
+}
+
+// ==================== ADMIN DASHBOARD ====================
+document.getElementById("tab-add").onclick=()=>{document.getElementById("add-tab").style.display="block"; document.getElementById("remove-tab").style.display="none";}
+document.getElementById("tab-remove").onclick=()=>{document.getElementById("add-tab").style.display="none"; document.getElementById("remove-tab").style.display="block";}
+document.getElementById("save-product").onclick=()=>{
+    const name=document.getElementById("prod-name").value.trim();
+    const img=document.getElementById("prod-img").value.trim();
+    const price=parseFloat(document.getElementById("prod-price").value);
+    const stock=parseInt(document.getElementById("prod-stock").value);
+    const category=document.getElementById("prod-category").value.trim().toLowerCase();
+    if(!name||!img||isNaN(price)||isNaN(stock)||!category){ showToast("Preencha todos os campos!"); return; }
+    products.push({name,img,price,stock,category});
+    saveProducts();
+    displayProducts();
+    showToast("Produto adicionado!");
+    document.getElementById("prod-name").value=""; document.getElementById("prod-img").value=""; document.getElementById("prod-price").value=""; document.getElementById("prod-stock").value=""; document.getElementById("prod-category").value="";
+}
+
+// ==================== FUNÇÕES PRINCIPAIS ====================
+function displayProducts(filter="all"){
+    const container=document.getElementById("products"); container.innerHTML="";
+    const carouselDiv=document.getElementById("carousel"); carouselDiv.innerHTML="";
+    let filtered = products.filter(p=> filter==="all" || p.category===filter);
+    if(filtered.length>0){ carouselDiv.style.display="block"; } else { carouselDiv.style.display="none"; }
+    filtered.forEach((p,i)=>{
+        // carousel
+        carouselDiv.innerHTML+=`<img src="${p.img}" class="${i===0?'active':''}">`;
+        // cards
+        let btnHtml="";
+        if(currentUser){ btnHtml=isAdmin?`<button class="remove-btn" data-index="${i}">Remover</button>`:`<button class="add-btn" data-index="${i}">Adicionar ao Carrinho</button>`; }
+        container.innerHTML+=`<div class="product-card"><img src="${p.img}" data-index="${i}"><h3>${p.name}</h3><p>R$ ${p.price.toFixed(2)}</p>${btnHtml}</div>`;
+    });
+    attachProductButtons();
+    startCarousel();
+    updateRemoveList();
+}
+
+function attachProductButtons(){
+    document.querySelectorAll('.add-btn').forEach(btn=>btn.onclick=()=> addToCart(products[parseInt(btn.dataset.index)]));
+    document.querySelectorAll('.remove-btn').forEach(btn=>btn.onclick=()=>{
+        products.splice(parseInt(btn.dataset.index),1);
+        saveProducts(); displayProducts(); showToast("Produto removido!");
+    });
+    document.querySelectorAll(".product-card img").forEach(img=>{
+        img.onclick=()=>{
+            const idx=parseInt(img.dataset.index);
+            selectedProduct=products[idx];
+            document.getElementById("modal-img").src=selectedProduct.img;
+            document.getElementById("modal-name").innerText=selectedProduct.name;
+            document.getElementById("modal-price").innerText="R$ "+selectedProduct.price.toFixed(2);
+            document.getElementById("modal-stock").innerText="Estoque: "+selectedProduct.stock;
+            modal.style.display="flex";
+        }
+    });
+}
+
+function addToCart(product){
+    let existing=cart.find(c=>c.name===product.name);
+    if(existing){ existing.qty++; } else { cart.push({name:product.name, price:product.price, qty:1}); }
+    saveCart(); updateCart(); showToast("Produto adicionado ao carrinho!");
+}
+
+function updateCart(){
+    const container=document.getElementById("cart-items");
+    container.innerHTML=""; let total=0; cart.forEach((item,i)=>{
+        total+=item.price*item.qty;
+        container.innerHTML+=`<div class="cart-item"><div><strong>${item.name}</strong><span>R$ ${item.price.toFixed(2)}</span><input type="number" min="1" value="${item.qty}" data-index="${i}"></div><button data-index="${i}">X</button></div>`;
+    });
+    document.getElementById("cart-total").innerText=total.toFixed(2);
+    document.getElementById("cart-count").innerText=cart.reduce((sum,i)=>sum+i.qty,0);
+
+    container.querySelectorAll(".cart-item button").forEach(btn=>{
+        btn.onclick=()=>{
+            cart.splice(parseInt(btn.dataset.index),1); saveCart(); updateCart(); showToast("Produto removido do carrinho!");
+        }
+    });
+    container.querySelectorAll(".cart-item input").forEach(input=>{
+        input.onchange=()=>{
+            const idx=parseInt(input.dataset.index);
+            let val=parseInt(input.value); if(val<1) val=1; cart[idx].qty=val; saveCart(); updateCart();
+        }
+    });
+}
+
+function updateRemoveList(){
+    const list=document.getElementById("remove-tab");
+    list.innerHTML="";
+    products.forEach((p,i)=>{ list.innerHTML+=`<div class="remove-item"><span>${p.name}</span><button data-index="${i}">Remover</button></div>`; });
+    list.querySelectorAll("button").forEach(btn=>{
+        btn.onclick=()=>{
+            products.splice(parseInt(btn.dataset.index),1); saveProducts(); displayProducts(); showToast("Produto removido!");
+        }
+    });
+}
+
+// ==================== CAROUSEL ====================
+function startCarousel(){
+    const imgs=document.querySelectorAll(".carousel img"); if(imgs.length===0) return;
+    let idx=0; clearInterval(carouselInterval);
+    carouselInterval=setInterval(()=>{
+        imgs.forEach(img=>img.classList.remove("active"));
+        idx=(idx+1)%imgs.length;
+        imgs[idx].classList.add("active");
+    },3000);
+}
+
+// ==================== INICIALIZAÇÃO ====================
+displayProducts();
+updateCart();
+</script>
+</body>
+</html>
